@@ -63,6 +63,8 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    logger.info("Configured CORS_ORIGINS at startup: %r", settings.CORS_ORIGINS)
+
     app.state.limiter = limiter
     app.add_middleware(SlowAPIMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
