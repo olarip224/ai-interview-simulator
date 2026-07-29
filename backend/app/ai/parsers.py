@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 
 from pydantic import BaseModel, ValidationError
+
+logger = logging.getLogger(__name__)
 
 
 class ResumeFeedback(BaseModel):
@@ -30,11 +33,22 @@ class ParsedResumeData(BaseModel):
 def parse_resume_analysis(raw: str) -> ParsedResumeData:
     match = re.search(r"\{.*\}", raw, re.DOTALL)
     if not match:
+        logger.warning("Resume analysis response had no JSON object at all (length=%d)", len(raw))
         return ParsedResumeData()
     try:
         data = json.loads(match.group())
         return ParsedResumeData.model_validate(data)
-    except (json.JSONDecodeError, ValidationError):
+    except (json.JSONDecodeError, ValidationError) as exc:
+        # Most common real cause: the response got cut off by max_tokens before the
+        # JSON closed, which silently produces an all-empty ParsedResumeData with a
+        # default feedback score that looks like real output unless you check logs.
+        logger.warning(
+            "Failed to parse resume analysis JSON (%s: %s) — response length=%d, "
+            "likely truncated by max_tokens if this resume has many sections",
+            type(exc).__name__,
+            exc,
+            len(raw),
+        )
         return ParsedResumeData()
 
 

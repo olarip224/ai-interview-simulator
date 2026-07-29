@@ -1,7 +1,8 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { isResumeStalled } from '@/components/resumes/stall'
+import { isEmptyParsedData } from '@/components/resumes/empty-analysis'
 import { RelevanceBadge } from '@/components/resumes/RelevanceBadge'
 import { ResumeFeedbackCard } from '@/components/resumes/ResumeFeedbackCard'
 import type { ResumeDetail as ResumeDetailType } from '@/types/resume'
@@ -14,22 +15,35 @@ interface ResumeDetailProps {
 }
 
 export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Date() }: ResumeDetailProps) {
-  if (!detail.parsed_data) {
-    const isStalled = isResumeStalled(detail.created_at, now)
+  const failedToParse = detail.parsed_data !== null && isEmptyParsedData(detail.parsed_data)
+
+  if (!detail.parsed_data || failedToParse) {
+    const isStalled = !detail.parsed_data && isResumeStalled(detail.created_at, now)
 
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
-          <Loader2 className="animate-spin" />
-          {isStalled ? (
+          {failedToParse ? (
             <>
+              <AlertTriangle />
+              <p>Analysis didn&apos;t produce usable results — this can happen occasionally.</p>
+              <Button onClick={onRetry} disabled={isRetrying}>
+                Retry analysis
+              </Button>
+            </>
+          ) : isStalled ? (
+            <>
+              <Loader2 className="animate-spin" />
               <p>Taking longer than expected to analyze this resume.</p>
               <Button onClick={onRetry} disabled={isRetrying}>
                 Retry analysis
               </Button>
             </>
           ) : (
-            <p>Still analyzing this resume — this can take a moment.</p>
+            <>
+              <Loader2 className="animate-spin" />
+              <p>Still analyzing this resume — this can take a moment.</p>
+            </>
           )}
         </CardContent>
       </Card>

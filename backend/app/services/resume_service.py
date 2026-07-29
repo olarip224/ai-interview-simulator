@@ -25,7 +25,13 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 _RESUME_MODEL = "claude-haiku-4-5-20251001"
-_RESUME_MAX_TOKENS = 2048
+# The analysis prompt now asks for a relevance tag on every skill/experience/project/
+# education/additional-section item plus full feedback — 2048 was fine for the old
+# skills-only extraction but silently truncates mid-JSON for a real multi-section
+# resume, which parse_resume_analysis then treats as a parse failure and falls back
+# to empty defaults. Confirmed via a live call: 2048 truncated, 4096 completed with
+# some headroom to spare — 6144 gives real margin for longer resumes.
+_RESUME_MAX_TOKENS = 6144
 
 
 class ResumeService:

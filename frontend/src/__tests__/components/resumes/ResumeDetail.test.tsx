@@ -34,6 +34,30 @@ describe('ResumeDetail', () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
+  it('shows a retry action when parsed_data came back but every section is empty', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const emptyParsedDetail = {
+      ...baseDetail,
+      created_at: NOW.toISOString(),
+      parsed_data: {
+        skills: [],
+        experience: [],
+        projects: [],
+        education: [],
+        additional_sections: [],
+        summary: '',
+        feedback: { overall_score: 5, feedback_text: '', strengths: [], weaknesses: [], suggestions: [] },
+      },
+    }
+
+    render(<ResumeDetail detail={emptyParsedDetail} onRetry={onRetry} now={NOW} />)
+
+    expect(screen.getByText(/didn.t produce usable results/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /retry analysis/i }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
   it('renders parsed data, relevance badges, and feedback once analyzed', () => {
     const analyzedDetail: ResumeDetailType = {
       ...baseDetail,
