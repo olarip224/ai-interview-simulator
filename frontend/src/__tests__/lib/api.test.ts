@@ -161,6 +161,72 @@ describe('response interceptor — 401 handling', () => {
   })
 })
 
+describe('response interceptor — 403 missing-auth-header handling', () => {
+  it('treats a 403 with the HTTPBearer "Not authenticated" body the same as a 401 (refresh + retry)', async () => {
+    const mockRefreshTokens = vi.fn().mockImplementation(() => {
+      ;(useAuthStore.getState as ReturnType<typeof vi.fn>).mockReturnValue(
+        getMockState({ accessToken: 'new-token', refreshToken: 'new-refresh', refreshTokens: mockRefreshTokens })
+      )
+      return Promise.resolve()
+    })
+
+    ;(useAuthStore.getState as ReturnType<typeof vi.fn>).mockReturnValue(
+      getMockState({ accessToken: null, refreshToken: 'valid-refresh', refreshTokens: mockRefreshTokens })
+    )
+
+    const handlers = (apiClient.interceptors.response as any).handlers
+    const errorHandler = handlers[handlers.length - 1].rejected
+
+    const requestSpy = vi.spyOn(apiClient, 'request').mockResolvedValueOnce({ data: 'retried' })
+
+    const error = {
+      response: { status: 403, data: { detail: 'Not authenticated' } },
+      config: { _retry: false, headers: {}, url: '/protected', method: 'get' },
+    }
+
+    const result = await errorHandler(error)
+    expect(mockRefreshTokens).toHaveBeenCalledOnce()
+    expect(requestSpy).toHaveBeenCalledOnce()
+    expect(result).toEqual({ data: 'retried' })
+  })
+
+  it('does NOT treat a legitimate ForbiddenError 403 (different detail message) as an auth failure', async () => {
+    const mockRefreshTokens = vi.fn()
+    ;(useAuthStore.getState as ReturnType<typeof vi.fn>).mockReturnValue(
+      getMockState({ accessToken: 'valid-token', refreshToken: 'valid-refresh', refreshTokens: mockRefreshTokens })
+    )
+
+    const handlers = (apiClient.interceptors.response as any).handlers
+    const errorHandler = handlers[handlers.length - 1].rejected
+
+    const error = {
+      response: { status: 403, data: { detail: 'You do not have access to this resource' } },
+      config: { _retry: false, headers: {}, url: '/resumes/someone-elses-id', method: 'get' },
+    }
+
+    await expect(errorHandler(error)).rejects.toEqual(error)
+    expect(mockRefreshTokens).not.toHaveBeenCalled()
+  })
+
+  it('calls clearAuth and rejects on a missing-auth-header 403 when refreshToken is null', async () => {
+    const mockClearAuth = vi.fn()
+    ;(useAuthStore.getState as ReturnType<typeof vi.fn>).mockReturnValue(
+      getMockState({ accessToken: null, refreshToken: null, clearAuth: mockClearAuth })
+    )
+
+    const handlers = (apiClient.interceptors.response as any).handlers
+    const errorHandler = handlers[handlers.length - 1].rejected
+
+    const error = {
+      response: { status: 403, data: { detail: 'Not authenticated' } },
+      config: { _retry: false, headers: {}, url: '/protected', method: 'get' },
+    }
+
+    await expect(errorHandler(error)).rejects.toEqual(error)
+    expect(mockClearAuth).toHaveBeenCalledOnce()
+  })
+})
+
 describe('response interceptor — global 429 toast', () => {
   it('fires a toast on a 429 response, in addition to rejecting', async () => {
     const handlers = (apiClient.interceptors.response as any).handlers

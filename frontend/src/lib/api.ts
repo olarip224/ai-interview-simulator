@@ -31,6 +31,16 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
+// FastAPI's HTTPBearer returns 403 with this exact message when the Authorization
+// header is missing/malformed entirely — distinct from our own ForbiddenError's 403
+// (a legitimate "you can't access this resource" response), which must NOT trigger
+// a refresh/logout. An expired-but-present token instead flows through our own
+// AuthenticationError as a clean 401, already handled below.
+function isMissingAuthHeader(error: unknown): boolean {
+  const response = (error as { response?: { status?: number; data?: { detail?: unknown } } })?.response
+  return response?.status === 403 && response.data?.detail === 'Not authenticated'
+}
+
 // ─── Response interceptor: silent 401 refresh ─────────────────────────────
 apiClient.interceptors.response.use(
   (response) => response,
@@ -42,8 +52,9 @@ apiClient.interceptors.response.use(
     }
 
     const originalConfig: InternalAxiosRequestConfig = error.config ?? {}
+    const isAuthFailure = error.response?.status === 401 || isMissingAuthHeader(error)
 
-    if (error.response?.status !== 401 || originalConfig._retry) {
+    if (!isAuthFailure || originalConfig._retry) {
       return Promise.reject(error)
     }
 
