@@ -31,7 +31,17 @@ describe('getResumeRefetchInterval', () => {
 
   it('returns false once parsed_data is populated (analyzed)', () => {
     expect(
-      getResumeRefetchInterval(detail({ parsed_data: { skills: [], experience: [], education: [], summary: '' } }))
+      getResumeRefetchInterval(
+        detail({
+          parsed_data: {
+            skills: [],
+            experience: [],
+            education: [],
+            summary: '',
+            feedback: { overall_score: 5, feedback_text: '', strengths: [], weaknesses: [], suggestions: [] },
+          },
+        })
+      )
     ).toBe(false)
   })
 })

@@ -1,8 +1,9 @@
 import { Loader2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { isResumeStalled } from '@/components/resumes/stall'
+import { RelevanceBadge } from '@/components/resumes/RelevanceBadge'
+import { ResumeFeedbackCard } from '@/components/resumes/ResumeFeedbackCard'
 import type { ResumeDetail as ResumeDetailType } from '@/types/resume'
 
 interface ResumeDetailProps {
@@ -35,10 +36,12 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
     )
   }
 
-  const { skills, experience, education, summary } = detail.parsed_data
+  const { skills, experience, education, summary, feedback } = detail.parsed_data
 
   return (
     <div className="space-y-4">
+      <ResumeFeedbackCard feedback={feedback} />
+
       <Card>
         <CardHeader>
           <CardTitle>Summary</CardTitle>
@@ -53,10 +56,11 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
           <CardTitle>Skills</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-          {skills.map((skill) => (
-            <Badge key={skill} variant="secondary">
-              {skill}
-            </Badge>
+          {skills.map(({ skill, relevance }) => (
+            <span key={skill} className="inline-flex items-center gap-1">
+              <span className="text-sm">{skill}</span>
+              <RelevanceBadge tier={relevance} />
+            </span>
           ))}
         </CardContent>
       </Card>
@@ -68,7 +72,10 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
         <CardContent className="space-y-4">
           {experience.map((job, i) => (
             <div key={i}>
-              <p className="font-medium">{job.title}</p>
+              <div className="flex items-center gap-2">
+                <p className="font-medium">{job.title}</p>
+                <RelevanceBadge tier={job.relevance} />
+              </div>
               <p className="text-sm text-muted-foreground">
                 {job.company} · {job.duration}
               </p>
@@ -85,7 +92,10 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
         <CardContent className="space-y-2">
           {education.map((entry, i) => (
             <div key={i}>
-              <p className="font-medium">{entry.degree}</p>
+              <div className="flex items-center gap-2">
+                <p className="font-medium">{entry.degree}</p>
+                <RelevanceBadge tier={entry.relevance} />
+              </div>
               <p className="text-sm text-muted-foreground">
                 {entry.institution} · {entry.year}
               </p>

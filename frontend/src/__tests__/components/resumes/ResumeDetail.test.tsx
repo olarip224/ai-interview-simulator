@@ -34,14 +34,32 @@ describe('ResumeDetail', () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
-  it('renders parsed data once analyzed', () => {
+  it('renders parsed data, relevance badges, and feedback once analyzed', () => {
     const analyzedDetail: ResumeDetailType = {
       ...baseDetail,
       parsed_data: {
-        skills: ['Python', 'React'],
-        experience: [{ title: 'Engineer', company: 'Acme', duration: '2020 - 2023', description: 'Built things' }],
-        education: [{ degree: 'BSc CS', institution: 'State University', year: '2019' }],
+        skills: [
+          { skill: 'Python', relevance: 'exceptional' },
+          { skill: 'React', relevance: 'good' },
+        ],
+        experience: [
+          {
+            title: 'Engineer',
+            company: 'Acme',
+            duration: '2020 - 2023',
+            description: 'Built things',
+            relevance: 'better',
+          },
+        ],
+        education: [{ degree: 'BSc CS', institution: 'State University', year: '2019', relevance: 'good' }],
         summary: 'A capable engineer.',
+        feedback: {
+          overall_score: 8.4,
+          feedback_text: 'Strong technical resume with clear impact.',
+          strengths: ['Quantified achievements'],
+          weaknesses: ['Missing a projects section'],
+          suggestions: ['Add a link to your portfolio'],
+        },
       },
     }
 
@@ -54,5 +72,17 @@ describe('ResumeDetail', () => {
     expect(screen.getByText(/Acme/)).toBeInTheDocument()
     expect(screen.getByText('BSc CS')).toBeInTheDocument()
     expect(screen.getByText(/State University/)).toBeInTheDocument()
+
+    // Feedback card
+    expect(screen.getByText('8.4')).toBeInTheDocument()
+    expect(screen.getByText('Strong technical resume with clear impact.')).toBeInTheDocument()
+    expect(screen.getByText('Quantified achievements')).toBeInTheDocument()
+    expect(screen.getByText('Missing a projects section')).toBeInTheDocument()
+    expect(screen.getByText('Add a link to your portfolio')).toBeInTheDocument()
+
+    // Relevance badges — one per skill/experience/education item
+    expect(screen.getByText('Exceptional')).toBeInTheDocument()
+    expect(screen.getAllByText('Good')).toHaveLength(2) // React skill + education entry
+    expect(screen.getByText('Better')).toBeInTheDocument()
   })
 })

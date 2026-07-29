@@ -60,7 +60,11 @@ async def test_analyze_calls_ai_and_updates_record():
     mock_resume = MagicMock(storage_path="abc123.pdf")
     file_storage.get_file_path = MagicMock(return_value="/uploads/abc123.pdf")
     svc.repo.update_parsed = AsyncMock(return_value=mock_resume)
-    ai_client.complete = AsyncMock(return_value='{"skills":["Python"],"experience":[],"education":[],"summary":"Dev."}')
+    ai_client.complete = AsyncMock(
+        return_value='{"skills":[{"skill":"Python","relevance":"better"}],"experience":[],"education":[],'
+        '"summary":"Dev.","feedback":{"overall_score":7.0,"feedback_text":"Solid.","strengths":[],'
+        '"weaknesses":[],"suggestions":[]}}'
+    )
 
     with patch("app.services.resume_service.extract_text", new_callable=AsyncMock) as mock_extract:
         mock_extract.return_value = "resume text"

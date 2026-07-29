@@ -6,11 +6,23 @@ import re
 from pydantic import BaseModel, ValidationError
 
 
+class ResumeFeedback(BaseModel):
+    overall_score: float = 5.0
+    feedback_text: str = ""
+    strengths: list[str] = []
+    weaknesses: list[str] = []
+    suggestions: list[str] = []
+
+    def model_post_init(self, __context: object) -> None:
+        self.overall_score = max(0.0, min(10.0, self.overall_score))
+
+
 class ParsedResumeData(BaseModel):
-    skills: list[str] = []
+    skills: list[dict] = []
     experience: list[dict] = []
     education: list[dict] = []
     summary: str = ""
+    feedback: ResumeFeedback = ResumeFeedback()
 
 
 def parse_resume_analysis(raw: str) -> ParsedResumeData:

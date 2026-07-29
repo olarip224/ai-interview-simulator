@@ -18,24 +18,44 @@ export interface Resume {
   created_at: string // ISO 8601
 }
 
+/** How relevant an item is to a software engineering career, lowest to highest. */
+export type RelevanceTier = 'limited' | 'good' | 'better' | 'fantastic' | 'exceptional'
+
+export interface ResumeSkill {
+  skill: string
+  relevance: RelevanceTier
+}
+
 export interface ResumeExperience {
   title: string
   company: string
   duration: string
   description: string
+  relevance: RelevanceTier
 }
 
 export interface ResumeEducation {
   degree: string
   institution: string
   year: string
+  relevance: RelevanceTier
+}
+
+/** Overall resume critique — mirrors interview/coding-challenge feedback shapes. */
+export interface ResumeFeedback {
+  overall_score: number
+  feedback_text: string
+  strengths: string[]
+  weaknesses: string[]
+  suggestions: string[]
 }
 
 export interface ParsedResumeData {
-  skills: string[]
+  skills: ResumeSkill[]
   experience: ResumeExperience[]
   education: ResumeEducation[]
   summary: string
+  feedback: ResumeFeedback
 }
 
 /** Returned by GET /resumes/{id} and POST /resumes/{id}/analyze */
