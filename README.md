@@ -10,6 +10,17 @@ Think of it as a personal interview coach that never gets tired of running you t
 
 ---
 
+## Live Demo
+
+The app is deployed and ready to try:
+
+- **Frontend (Vercel):** [https://ai-interview-simulator-nu-five.vercel.app](https://ai-interview-simulator-nu-five.vercel.app)
+- **Backend API (Railway):** [https://ai-interview-simulator-production-3d2c.up.railway.app](https://ai-interview-simulator-production-3d2c.up.railway.app)
+
+Register an account on the frontend URL above and walk through the flow described below against the live backend.
+
+---
+
 ## What this project actually does
 
 There are four things you can do once you're logged in:
