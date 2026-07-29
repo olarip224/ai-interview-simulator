@@ -36,7 +36,7 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
     )
   }
 
-  const { skills, experience, education, summary, feedback } = detail.parsed_data
+  const { skills, experience, projects, education, additional_sections, summary, feedback } = detail.parsed_data
 
   return (
     <div className="space-y-4">
@@ -85,6 +85,30 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
         </CardContent>
       </Card>
 
+      {projects.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Projects</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {projects.map((project, i) => (
+              <div key={i}>
+                <div className="flex items-center gap-2">
+                  <p className="font-medium">{project.title}</p>
+                  <RelevanceBadge tier={project.relevance} />
+                </div>
+                {(project.technologies || project.duration) && (
+                  <p className="text-sm text-muted-foreground">
+                    {[project.technologies, project.duration].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+                <p className="mt-1 text-sm">{project.description}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Education</CardTitle>
@@ -103,6 +127,22 @@ export function ResumeDetail({ detail, onRetry, isRetrying = false, now = new Da
           ))}
         </CardContent>
       </Card>
+
+      {additional_sections.map((section) => (
+        <Card key={section.section_name}>
+          <CardHeader>
+            <CardTitle>{section.section_name}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {section.items.map((item, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <p className="text-sm">{item.text}</p>
+                <RelevanceBadge tier={item.relevance} />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ))}
     </div>
   )
 }

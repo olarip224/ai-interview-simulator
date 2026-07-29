@@ -34,11 +34,31 @@ export interface ResumeExperience {
   relevance: RelevanceTier
 }
 
+export interface ResumeProject {
+  title: string
+  description: string
+  technologies?: string
+  duration?: string
+  relevance: RelevanceTier
+}
+
 export interface ResumeEducation {
   degree: string
   institution: string
   year: string
   relevance: RelevanceTier
+}
+
+/** One line-item within a resume section that doesn't fit the fixed categories. */
+export interface AdditionalSectionItem {
+  text: string
+  relevance: RelevanceTier
+}
+
+/** A resume section outside skills/experience/projects/education — e.g. Certifications, Awards. */
+export interface AdditionalSection {
+  section_name: string
+  items: AdditionalSectionItem[]
 }
 
 /** Overall resume critique — mirrors interview/coding-challenge feedback shapes. */
@@ -53,7 +73,9 @@ export interface ResumeFeedback {
 export interface ParsedResumeData {
   skills: ResumeSkill[]
   experience: ResumeExperience[]
+  projects: ResumeProject[]
   education: ResumeEducation[]
+  additional_sections: AdditionalSection[]
   summary: string
   feedback: ResumeFeedback
 }

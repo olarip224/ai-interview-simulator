@@ -6,7 +6,9 @@ def test_parse_well_formed_json():
     {
       "skills": [{"skill": "Python", "relevance": "exceptional"}, {"skill": "FastAPI", "relevance": "better"}],
       "experience": [{"title": "SWE", "company": "Acme", "duration": "2020-2023", "description": "Built APIs", "relevance": "better"}],
+      "projects": [{"title": "Interview Simulator", "description": "AI mock interview app", "technologies": "FastAPI, Next.js", "duration": "2026", "relevance": "exceptional"}],
       "education": [{"degree": "BSc CS", "institution": "MIT", "year": "2020", "relevance": "good"}],
+      "additional_sections": [{"section_name": "Certifications", "items": [{"text": "AWS SAA", "relevance": "better"}]}],
       "summary": "Experienced backend engineer.",
       "feedback": {
         "overall_score": 8.0,
@@ -24,8 +26,14 @@ def test_parse_well_formed_json():
     ]
     assert result.experience[0]["title"] == "SWE"
     assert result.experience[0]["relevance"] == "better"
+    assert result.projects[0]["title"] == "Interview Simulator"
+    assert result.projects[0]["technologies"] == "FastAPI, Next.js"
+    assert result.projects[0]["relevance"] == "exceptional"
     assert result.education[0]["degree"] == "BSc CS"
     assert result.education[0]["relevance"] == "good"
+    assert result.additional_sections[0]["section_name"] == "Certifications"
+    assert result.additional_sections[0]["items"][0]["text"] == "AWS SAA"
+    assert result.additional_sections[0]["items"][0]["relevance"] == "better"
     assert "backend" in result.summary
     assert result.feedback.overall_score == 8.0
     assert result.feedback.feedback_text == "Strong technical resume."
@@ -80,7 +88,9 @@ def test_parsed_resume_data_defaults():
     data = ParsedResumeData()
     assert data.skills == []
     assert data.experience == []
+    assert data.projects == []
     assert data.education == []
+    assert data.additional_sections == []
     assert data.summary == ""
     assert data.feedback == ResumeFeedback()
     assert data.feedback.overall_score == 5.0

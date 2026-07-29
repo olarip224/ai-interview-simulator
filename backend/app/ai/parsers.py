@@ -20,7 +20,9 @@ class ResumeFeedback(BaseModel):
 class ParsedResumeData(BaseModel):
     skills: list[dict] = []
     experience: list[dict] = []
+    projects: list[dict] = []
     education: list[dict] = []
+    additional_sections: list[dict] = []
     summary: str = ""
     feedback: ResumeFeedback = ResumeFeedback()
 

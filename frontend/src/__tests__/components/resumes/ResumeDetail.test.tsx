@@ -51,7 +51,9 @@ describe('ResumeDetail', () => {
             relevance: 'better',
           },
         ],
+        projects: [],
         education: [{ degree: 'BSc CS', institution: 'State University', year: '2019', relevance: 'good' }],
+        additional_sections: [],
         summary: 'A capable engineer.',
         feedback: {
           overall_score: 8.4,
@@ -83,6 +85,61 @@ describe('ResumeDetail', () => {
     // Relevance badges — one per skill/experience/education item
     expect(screen.getByText('Exceptional')).toBeInTheDocument()
     expect(screen.getAllByText('Good')).toHaveLength(2) // React skill + education entry
+    expect(screen.getByText('Better')).toBeInTheDocument()
+
+    // No Projects card when there are no projects
+    expect(screen.queryByText('Projects')).not.toBeInTheDocument()
+  })
+
+  it('renders projects and additional sections when present', () => {
+    const analyzedDetail: ResumeDetailType = {
+      ...baseDetail,
+      parsed_data: {
+        skills: [],
+        experience: [],
+        projects: [
+          {
+            title: 'AI Interview Simulator',
+            description: 'Mock interview app with AI-generated feedback.',
+            technologies: 'FastAPI, Next.js',
+            duration: '2026',
+            relevance: 'exceptional',
+          },
+          { title: 'CLI Tool', description: 'A small utility.', relevance: 'good' },
+        ],
+        education: [],
+        additional_sections: [
+          {
+            section_name: 'Certifications',
+            items: [{ text: 'AWS Certified Solutions Architect', relevance: 'better' }],
+          },
+        ],
+        summary: '',
+        feedback: {
+          overall_score: 6,
+          feedback_text: '',
+          strengths: [],
+          weaknesses: [],
+          suggestions: [],
+        },
+      },
+    }
+
+    render(<ResumeDetail detail={analyzedDetail} onRetry={vi.fn()} now={NOW} />)
+
+    expect(screen.getByText('Projects')).toBeInTheDocument()
+    expect(screen.getByText('AI Interview Simulator')).toBeInTheDocument()
+    expect(screen.getByText('FastAPI, Next.js · 2026')).toBeInTheDocument()
+    expect(screen.getByText('Mock interview app with AI-generated feedback.')).toBeInTheDocument()
+    // Second project has no technologies/duration — that line shouldn't render at all
+    expect(screen.getByText('CLI Tool')).toBeInTheDocument()
+    expect(screen.getByText('A small utility.')).toBeInTheDocument()
+
+    expect(screen.getByText('Certifications')).toBeInTheDocument()
+    expect(screen.getByText('AWS Certified Solutions Architect')).toBeInTheDocument()
+
+    expect(screen.getByText('Exceptional')).toBeInTheDocument()
+    expect(screen.getAllByText('Good')).toHaveLength(1)
     expect(screen.getByText('Better')).toBeInTheDocument()
   })
 })

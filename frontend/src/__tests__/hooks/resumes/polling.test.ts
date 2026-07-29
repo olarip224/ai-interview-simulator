@@ -36,7 +36,9 @@ describe('getResumeRefetchInterval', () => {
           parsed_data: {
             skills: [],
             experience: [],
+            projects: [],
             education: [],
+            additional_sections: [],
             summary: '',
             feedback: { overall_score: 5, feedback_text: '', strengths: [], weaknesses: [], suggestions: [] },
           },
